@@ -18,6 +18,7 @@ struct WireDectionPage: View {
             videoControlArea
         }
         .onAppear {
+            //* for test
             let url = Paths.projectRootPath.appendingPathComponent("Assets.xcassets/Videos/sky-1.dataset/sky-1.MOV")
             print("Test video url: \(url.path)")
             if FileManager.default.fileExists(atPath: url.path) {
@@ -107,20 +108,20 @@ struct WireDectionPage: View {
         }
     }
     
-    func togglePlayback() {
+    private func togglePlayback() {
         guard let player = player else { return }
         
         isVideoPlaying ? player.pause() : player.play()
         isVideoPlaying.toggle()
     }
     
-    func setupPlayer() {
+    private func setupPlayer() {
         if let url = originVideoURL {
             player = AVPlayer(url: url)
         }
     }
     
-    func processVideo(url: URL) {
+    private func processVideo(url: URL) {
         let videoController = VideoWireDetectController()
         let outputPath = Paths.downloadedFilesFolderPath.appendingPathComponent("processed_video.mp4")
         videoController.processVideoWithWireDDetection(inputURL: url, outputURL: outputPath) { success in
