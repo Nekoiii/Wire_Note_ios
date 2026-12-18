@@ -16,6 +16,10 @@ class VideoController: ObservableObject, VideoCaptureDelegate {
     var clothingKey: String?
     private let videoCapture = VideoCapture()
     private var currentFrame: CGImage?
+<<<<<<< Updated upstream
+=======
+    //    private let wireDetector = WireDetector()
+>>>>>>> Stashed changes
     
     var onFrameCaptured: onFrameCaptured?
     
@@ -46,9 +50,9 @@ class VideoController: ObservableObject, VideoCaptureDelegate {
     
     func videoCapture(sampleBuffer: CVPixelBuffer, videoSize: CGSize) {
         guard let image = UIImage(pixelBuffer: sampleBuffer) else {
-                    print("Failed to create image from pixel buffer")
-                    return
-                }
+            print("Failed to create image from pixel buffer")
+            return
+        }
         onFrameCaptured?(image)
     }
 }

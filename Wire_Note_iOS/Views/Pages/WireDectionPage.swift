@@ -20,7 +20,11 @@ struct WireDectionPage: View {
             videoControlArea
         }
         .onAppear {
+<<<<<<< Updated upstream
 //            let url = Paths.projectRootPath.appendingPathComponent("Assets.xcassets/Videos/sky-1-mp4.dataset/sky-1-mp4.mp4")
+=======
+            //* for test
+>>>>>>> Stashed changes
             let url = Paths.projectRootPath.appendingPathComponent("Assets.xcassets/Videos/sky-1.dataset/sky-1.MOV")
 //            print("Test video url: \(url.path)")
             
@@ -121,7 +125,12 @@ struct WireDectionPage: View {
         }
     }
     
+<<<<<<< Updated upstream
     func togglePlayback() {
+=======
+    private func togglePlayback() {
+        guard let player = player else { return }
+>>>>>>> Stashed changes
         
         if isVideoPlaying {
             originPlayer?.pause()
@@ -138,7 +147,11 @@ struct WireDectionPage: View {
         isVideoPlaying.toggle()
     }
     
+<<<<<<< Updated upstream
     func setupOriginPlayers() {
+=======
+    private func setupPlayer() {
+>>>>>>> Stashed changes
         if let url = originVideoURL {
             processedPlayer = nil
             processedVideoURL = nil
@@ -147,6 +160,7 @@ struct WireDectionPage: View {
         }
     }
     
+<<<<<<< Updated upstream
     func setupProcessedPlayer(){
         if let url = processedVideoURL {
             processedPlayer = AVPlayer(url: url)
@@ -157,6 +171,10 @@ struct WireDectionPage: View {
     private func processVideo(url: URL) {
         let videoWireDetectController = VideoWireDetectController()
 
+=======
+    private func processVideo(url: URL) {
+        let videoController = VideoWireDetectController()
+>>>>>>> Stashed changes
         let outputPath = Paths.downloadedFilesFolderPath.appendingPathComponent("processed_video.mp4")
         print("outputPath: \(outputPath)")
         
