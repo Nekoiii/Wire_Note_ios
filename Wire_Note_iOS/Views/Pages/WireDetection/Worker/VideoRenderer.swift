@@ -1,24 +1,20 @@
-//
-//  VideoRenderer.swift
-//  Wire_Note_iOS
-//
-//  Created by John Smith on 2024/06/10.
-//
-
 import Foundation
 import UIKit
 import Vision
 
 protocol VideoRendererDelegate: AnyObject {
-    func videoRendererDidFinishRendering(buffer: CVPixelBuffer)
+    func videoRendererDidFinishRenderingVideo(buffer: CVPixelBuffer)
+    func videoRendererDidFinishRenderingAudio(buffer: CMSampleBuffer)
 }
 
 class VideoRenderer {
     var delegate: VideoRendererDelegate?
-    // frames and detect results rendering queue
-    private var frames: [CVImageBuffer] = []
+    
+    // videoBuffers and detect results rendering queue
+    private var videoBuffers: [CVImageBuffer] = []
     private var results: [[VNRecognizedObjectObservation]] = []
-    // thread for rendering frames
+    
+    // thread for rendering videoBuffers
     private let bufferRenderingQueue = DispatchQueue(label: "com.wirenote.bufferRenderingQueue")
     var isRendering = false
 
@@ -40,9 +36,9 @@ class VideoRenderer {
         wireDetector = detector
     }
 
-    // rendering frames
-    func appendFrames(frame: CVImageBuffer, result: [VNRecognizedObjectObservation]) {
-        frames.append(frame)
+    // rendering videoBuffers
+    func appendVideoBuffers(buffer: CVImageBuffer, result: [VNRecognizedObjectObservation]) {
+        videoBuffers.append(buffer)
         results.append(result)
         if isRendering {
             return
@@ -50,11 +46,11 @@ class VideoRenderer {
         isRendering = true
         bufferRenderingQueue.async {
             var lastRenderedBuffer: CVPixelBuffer?
-            while !self.frames.isEmpty {
-                if let buffer = lastRenderedBuffer {
-                    self.delegate?.videoRendererDidFinishRendering(buffer: buffer)
+            while !self.videoBuffers.isEmpty {
+                if let lastRenderedBuffer = lastRenderedBuffer {
+                    self.delegate?.videoRendererDidFinishRenderingVideo(buffer: lastRenderedBuffer)
                 }
-                let frame = self.frames.removeFirst()
+                let buffer = self.videoBuffers.removeFirst()
                 let observations = self.results.removeFirst()
                 var detections: [Detection] = []
                 for result in observations {
@@ -71,18 +67,18 @@ class VideoRenderer {
                     detections.append(detection)
                 }
                 let ciContext = CIContext()
-                guard let renderedImage = visualizeDetectResults(ciContext: ciContext, detections: detections, pixelBuffer: frame),
+                guard let renderedImage = visualizeDetectResults(ciContext: ciContext, detections: detections, pixelBuffer: buffer),
                       let pixelBuffer = renderedImage.cgImage?.toCVPixelBuffer()
                 else {
                     print("Failed to render image")
-                    lastRenderedBuffer = frame
+                    lastRenderedBuffer = buffer
                     continue
                 }
                 lastRenderedBuffer = pixelBuffer
             }
             self.isRendering = false
             if let buffer = lastRenderedBuffer {
-                self.delegate?.videoRendererDidFinishRendering(buffer: buffer)
+                self.delegate?.videoRendererDidFinishRenderingVideo(buffer: buffer)
             }
         }
     }

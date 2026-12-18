@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0021DF812C1C99BD009EDAF5 /* GenerateMusicPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0021DF802C1C99BD009EDAF5 /* GenerateMusicPage.swift */; };
 		0021DF832C1CA7D2009EDAF5 /* CompositeVideoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0021DF822C1CA7D2009EDAF5 /* CompositeVideoPage.swift */; };
+		0021DF852C1D3DAB009EDAF5 /* AudioWritter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0021DF842C1D3DAB009EDAF5 /* AudioWritter.swift */; };
 		0024D7752C10795E002D8402 /* LoadingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0024D7742C10795E002D8402 /* LoadingState.swift */; };
 		0024D7772C13436A002D8402 /* AVAssetWriterInputPixelBufferAdaptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0024D7762C13436A002D8402 /* AVAssetWriterInputPixelBufferAdaptor.swift */; };
 		0024D7792C134420002D8402 /* CGAffineTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0024D7782C134420002D8402 /* CGAffineTransform.swift */; };
@@ -51,7 +52,7 @@
 		00E45AA02C0B21B700F8599A /* VideoWireDetectController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00E45A9F2C0B21B700F8599A /* VideoWireDetectController.swift */; };
 		4B26530E2C15D76500BDE950 /* WireDetectionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B26530D2C15D76500BDE950 /* WireDetectionPage.swift */; };
 		4B2653112C15E02000BDE950 /* WireDetectionWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2653102C15E02000BDE950 /* WireDetectionWorker.swift */; };
-		4B2653162C169B7B00BDE950 /* VideoBufferReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2653152C169B7B00BDE950 /* VideoBufferReader.swift */; };
+		4B2653162C169B7B00BDE950 /* VideoReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2653152C169B7B00BDE950 /* VideoReader.swift */; };
 		4B26531A2C16B58D00BDE950 /* VideoRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2653192C16B58D00BDE950 /* VideoRenderer.swift */; };
 		4B26531C2C16D29E00BDE950 /* VideoWritter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B26531B2C16D29E00BDE950 /* VideoWritter.swift */; };
 		4B39414E2BF9FC4000A5B694 /* Wire_Note_iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B39414D2BF9FC4000A5B694 /* Wire_Note_iOSApp.swift */; };
@@ -75,6 +76,7 @@
 /* Begin PBXFileReference section */
 		0021DF802C1C99BD009EDAF5 /* GenerateMusicPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerateMusicPage.swift; sourceTree = "<group>"; };
 		0021DF822C1CA7D2009EDAF5 /* CompositeVideoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositeVideoPage.swift; sourceTree = "<group>"; };
+		0021DF842C1D3DAB009EDAF5 /* AudioWritter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioWritter.swift; sourceTree = "<group>"; };
 		0024D7742C10795E002D8402 /* LoadingState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingState.swift; sourceTree = "<group>"; };
 		0024D7762C13436A002D8402 /* AVAssetWriterInputPixelBufferAdaptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AVAssetWriterInputPixelBufferAdaptor.swift; sourceTree = "<group>"; };
 		0024D7782C134420002D8402 /* CGAffineTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGAffineTransform.swift; sourceTree = "<group>"; };
@@ -118,7 +120,7 @@
 		4B26530D2C15D76500BDE950 /* WireDetectionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WireDetectionPage.swift; sourceTree = "<group>"; };
 		4B2653102C15E02000BDE950 /* WireDetectionWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WireDetectionWorker.swift; sourceTree = "<group>"; };
 		4B2653122C1606F200BDE950 /* Wire-Note-iOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Wire-Note-iOS-Info.plist"; sourceTree = SOURCE_ROOT; };
-		4B2653152C169B7B00BDE950 /* VideoBufferReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoBufferReader.swift; sourceTree = "<group>"; };
+		4B2653152C169B7B00BDE950 /* VideoReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoReader.swift; sourceTree = "<group>"; };
 		4B2653192C16B58D00BDE950 /* VideoRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoRenderer.swift; sourceTree = "<group>"; };
 		4B26531B2C16D29E00BDE950 /* VideoWritter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoWritter.swift; sourceTree = "<group>"; };
 		4B39414A2BF9FC4000A5B694 /* Wire_Note_iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Wire_Note_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -307,7 +309,8 @@
 			isa = PBXGroup;
 			children = (
 				4B2653102C15E02000BDE950 /* WireDetectionWorker.swift */,
-				4B2653152C169B7B00BDE950 /* VideoBufferReader.swift */,
+				4B2653152C169B7B00BDE950 /* VideoReader.swift */,
+				0021DF842C1D3DAB009EDAF5 /* AudioWritter.swift */,
 				4B2653192C16B58D00BDE950 /* VideoRenderer.swift */,
 				4B26531B2C16D29E00BDE950 /* VideoWritter.swift */,
 			);
@@ -523,11 +526,12 @@
 				4B39415A2BF9FC4100A5B694 /* Wire_Note_iOS.xcdatamodeld in Sources */,
 				00AC98A52C03309100C3F325 /* AudioPlayerView.swift in Sources */,
 				00E45A9C2C0B1DF300F8599A /* UIImages.swift in Sources */,
-				4B2653162C169B7B00BDE950 /* VideoBufferReader.swift in Sources */,
+				4B2653162C169B7B00BDE950 /* VideoReader.swift in Sources */,
 				0021DF812C1C99BD009EDAF5 /* GenerateMusicPage.swift in Sources */,
 				4B26531C2C16D29E00BDE950 /* VideoWritter.swift in Sources */,
 				00AC98AB2C036C4800C3F325 /* SunoResponse.swift in Sources */,
 				4B3941572BF9FC4100A5B694 /* Persistence.swift in Sources */,
+				0021DF852C1D3DAB009EDAF5 /* AudioWritter.swift in Sources */,
 				00AC98BA2C060D5900C3F325 /* BorderedButtonStyle.swift in Sources */,
 				00AC98AD2C03759400C3F325 /* GenerateMode.swift in Sources */,
 				4B3941502BF9FC4000A5B694 /* ContentView.swift in Sources */,

@@ -1,10 +1,4 @@
 //
-//  WireDetectionWorker.swift
-//  Wire_Note_iOS
-//
-//  Created by John Smith on 2024/06/09.
-//
-
 import AVFoundation
 import Foundation
 import UIKit
@@ -12,7 +6,6 @@ import Vision
 
 typealias progressHandler = (Float, Error?) -> Void
 
-// Error handling
 enum WireDetectionError: Error {
     case invalidURL
     case processingFailed
@@ -42,115 +35,122 @@ extension WireDetectionError: LocalizedError {
 }
 
 class WireDetectionWorker {
-    private let videoBufferReader: VideoBufferReader
     private let wireDetector = WireDetector()
+
+    // video properties
+    private var videoSize: CGSize { return videoReader.videoSize }
+    private var totalFrames: Int { return videoReader.totalFrames }
+    private var fps: CMTimeScale { return Int32(videoReader.framerate) }
+    private var orientation: CGAffineTransform { return videoReader.orientation }
+
+    // reader, renderer, writer
+    private let videoReader: VideoReader
     private let renderer = VideoRenderer()
-    private let writter = VideoWritter()
-
-    var progressHandler: progressHandler? // handler to report progress
-
-    private var unhandleFrames: [CVImageBuffer] = [] // unhandled frames
-
+    private let videoWritter = VideoWritter()
+    
+    var isProcessing = false
     private var isJobCancelled = false
 
-    private var handledFramesCount = 0
-
     // thread for processing frames
-    var isProcessingFrames = false
     private let bufferProcessingQueue = DispatchQueue(label: "bufferProcessingQueue")
     private let PRELOAD_FRAMES = 10
     private let outputURL: URL
+    
+    // video
+    var progressHandler: progressHandler? // handler to report progress
+    var unhandledVideoBuffers: [CVImageBuffer] = []
+    private var handledVideoBuffersCount = 0
 
-    // video properties
-    private var videoSize: CGSize {
-        return videoBufferReader.videoSize
-    }
-
-    private var totalFrames: Int {
-        return videoBufferReader.totalFrames
-    }
-
-    private var fps: CMTimeScale {
-        return Int32(videoBufferReader.framerate)
-    }
-
-    private var orientation: CGAffineTransform {
-        return videoBufferReader.orientation
-    }
+    // audio
+    var unhandledAudioBuffers: [CMSampleBuffer] = []
 
     init(inputURL: URL, outputURL: URL) async throws {
         self.outputURL = outputURL
-        videoBufferReader = try await VideoBufferReader(url: inputURL)
-        videoBufferReader.delegate = self
+
+        videoReader = try await VideoReader(url: inputURL)
+        videoReader.delegate = self
+
         renderer.updateVideoMetadata(videoSize: videoSize, detector: wireDetector)
         renderer.delegate = self
-        try writter.updateVideoSettings(outputURL: outputURL, videoSize: videoSize, fps: fps, orientation: orientation)
-        writter.delegate = self
+
+        try videoWritter.updateVideoSettings(outputURL: outputURL, videoSize: videoSize, fps: fps, orientation: orientation)
+        videoWritter.delegate = self
     }
 
     func processVideo(url _: URL, handler: @escaping progressHandler) async throws {
-        unhandleFrames.removeAll()
+        unhandledVideoBuffers.removeAll()
         progressHandler = handler
         isJobCancelled = false
-        videoBufferReader.readBuffer()
+        videoReader.readBuffers()
     }
 
     func cancelProcessing() {
         progressHandler?(0, WireDetectionError.cancelled)
         isJobCancelled = true
-        unhandleFrames.removeAll()
-        videoBufferReader.cancelReading()
+        unhandledVideoBuffers.removeAll()
+        videoReader.cancelReading()
     }
 
     private func processUnhandledFrames() {
-        if isProcessingFrames {
+        if isProcessing {
             return
         }
-        isProcessingFrames = true
+        isProcessing = true
         bufferProcessingQueue.async {
             print("queueFramesForDetection")
             do {
-                while !self.unhandleFrames.isEmpty {
+                while !self.unhandledVideoBuffers.isEmpty {
                     if self.isJobCancelled {
                         return
                     }
-                    let imageBuffer = self.unhandleFrames.removeFirst()
+                    let imageBuffer = self.unhandledVideoBuffers.removeFirst()
                     let startTs = Date().timeIntervalSince1970
                     let result = try self.wireDetector.detect(pixelBuffer: imageBuffer, videoSize: self.videoSize)
-                    self.handledFramesCount += 1
-                    let progress = min(Float(self.handledFramesCount) / Float(self.totalFrames), 0.99)
-//                    print("Handled frames: \(self.handledFramesCount) / \(self.totalFrames)")
+                    self.handledVideoBuffersCount += 1
+                    let progress = min(Float(self.handledVideoBuffersCount) / Float(self.totalFrames), 0.99)
                     self.progressHandler?(progress, nil)
+//                    print("Handled frames: \(self.handledVideoBuffersCount) / \(self.totalFrames)")
 //                    print("Detection time: \(Date().timeIntervalSince1970 - startTs)")
-                    if self.unhandleFrames.count < self.PRELOAD_FRAMES {
-                        self.videoBufferReader.readBuffer()
+                    if self.unhandledVideoBuffers.count < self.PRELOAD_FRAMES {
+                        self.videoReader.readBuffers()
                     }
-                    self.renderer.appendFrames(frame: imageBuffer, result: result)
+                    self.renderer.appendVideoBuffers(buffer: imageBuffer, result: result)
                 }
+                while !self.unhandledAudioBuffers.isEmpty {
+                    if self.isJobCancelled {
+                        return
+                    }
+                    let buffer = self.unhandledAudioBuffers.removeFirst()
+                    self.videoWritter.writeAudioBuffers(buffer: buffer)
+                }
+                
             } catch {
                 self.progressHandler?(0, error)
             }
-            self.isProcessingFrames = false
+            self.isProcessing = false
         }
     }
 }
 
-// MARK: - VideoBufferReaderDelegate
+// MARK: - videoReaderDelegate
 
-extension WireDetectionWorker: VideoBufferReaderDelegate {
+extension WireDetectionWorker: VideoReaderDelegate {
     func videoBufferReaderDidFinishReading(buffers: [CVImageBuffer]) {
         print("videoBufferReaderDidFinishReading")
-        unhandleFrames.append(contentsOf: buffers)
+        unhandledVideoBuffers.append(contentsOf: buffers)
         processUnhandledFrames()
+    }
+
+    func audioBufferReaderDidFinishReading(buffers _: [CMSampleBuffer]) {
+        print("audioBufferReaderDidFinishReading")
     }
 }
 
 extension WireDetectionWorker: VideoRendererDelegate {
     func videoRendererDidFinishRendering(buffer: CVPixelBuffer) {
-//        print("videoRendererDidFinishRendering")
         do {
             let inverseOrientation = orientation.inverted()
-            try writter.writeFrame(buffer: buffer, orientation: inverseOrientation)
+            try videoWritter.writeBuffers(buffer: buffer, orientation: inverseOrientation)
         } catch {
             print("Failed to write frame: \(error)")
         }
@@ -159,19 +159,18 @@ extension WireDetectionWorker: VideoRendererDelegate {
 
 extension WireDetectionWorker: VideoWritterDelegate {
     var isAllProcessFinished: Bool {
-        return videoBufferReader.isAllFramesRead && !isProcessingFrames && !renderer.isRendering
+        return videoReader.isAllVideoBuffersRead && videoReader.isAllAudioBuffersRead && !isProcessing && !renderer.isRendering
     }
 
-    func videoWritterDidFinishWritingFrames() {
-//        print("videoWritterDidFinishWritingFrames")
+    func videoWritterDidFinishWritingVideo() {
         if isAllProcessFinished {
             do {
-                try writter.finish()
+                try videoWritter.finish()
             } catch {
                 print("Failed to finish writter: \(error)")
             }
         } else {
-//            print("isAllFramesRead: \(videoBufferReader.isAllFramesRead), isProcessingFrames: \(isProcessingFrames), isRendering: \(renderer.isRendering)")
+//            print("videoWritterDidFinishWritingVideo -- isAllFramesRead: \(videoBufferReader.isAllFramesRead), isProcessing: \(isProcessing), isRendering: \(renderer.isRendering)")
         }
     }
 
